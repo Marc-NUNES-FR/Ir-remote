@@ -16,10 +16,10 @@ android {
     }
 
     val signingKeystore = rootProject.file("keystore.jks")
-    val signingFromEnv = System.getenv("SIGNING_KEYSTORE_BASE64") != null &&
-            System.getenv("SIGNING_KEYSTORE_PASSWORD") != null &&
-            System.getenv("SIGNING_KEY_ALIAS") != null &&
-            System.getenv("SIGNING_KEY_PASSWORD") != null
+    val signingFromEnv = !System.getenv("SIGNING_KEYSTORE_BASE64").isNullOrBlank() &&
+            !System.getenv("SIGNING_KEYSTORE_PASSWORD").isNullOrBlank() &&
+            !System.getenv("SIGNING_KEY_ALIAS").isNullOrBlank() &&
+            !System.getenv("SIGNING_KEY_PASSWORD").isNullOrBlank()
 
     signingConfigs {
         if (signingFromEnv) {
