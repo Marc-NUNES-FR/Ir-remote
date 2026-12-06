@@ -11,7 +11,7 @@ object IrProtocols {
     fun encode(protocol: String, addressHex: String, commandHex: String): Signal {
         val addr = hexBytes(addressHex)
         val cmd = hexBytes(commandHex)
-        return when (protocol.uppercase().replace('_', "").replace(" ", "")) {
+        return when (protocol.uppercase().replace("_", "").replace(" ", "")) {
             "NEC" -> nec(addr.getOrNull(0) ?: 0, cmd.getOrNull(0) ?: 0)
             "NECEXT" -> necExt(addr16(addr), cmd.getOrNull(0) ?: 0)
             "SAMSUNG32", "SAMSUNG" -> samsung32(addr.getOrNull(0) ?: 0, cmd.getOrNull(0) ?: 0)

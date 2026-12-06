@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeMute
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.FastForward
@@ -44,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -280,20 +278,16 @@ fun RemoteScreen(
             ControlBlock(
                 modifier = Modifier.weight(1f),
                 label = "VOL",
-                topIcon = Icons.Filled.Add,
-                topLabel = "+",
-                bottomIcon = Icons.AutoMirrored.Filled.VolumeUp,
-                bottomLabel = "-",
+                topGlyph = "+",
+                bottomGlyph = "-",
                 onTop = { send("Vol_up", "Volume_up", action = "Volume +") },
                 onBottom = { send("Vol_dn", "Volume_down", action = "Volume -") },
             )
             ControlBlock(
                 modifier = Modifier.weight(1f),
                 label = "CH",
-                topIcon = Icons.Filled.KeyboardArrowUp,
-                topLabel = null,
-                bottomIcon = Icons.Filled.KeyboardArrowDown,
-                bottomLabel = null,
+                topGlyph = "\u2191",
+                bottomGlyph = "\u2193",
                 onTop = { send("Ch_next", "Channel_up", "CH_up", action = "CH +") },
                 onBottom = { send("Ch_prev", "Channel_dn", "Channel_down", "CH_dn", action = "CH -") },
             )
@@ -438,10 +432,10 @@ private fun DPad(
                 .aspectRatio(1f)
                 .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
         )
-        ChevronIcon(Icons.Filled.KeyboardArrowUp, arrowTint, Alignment.TopCenter, onUp)
-        ChevronIcon(Icons.Filled.KeyboardArrowDown, arrowTint, Alignment.BottomCenter, onDown)
-        ChevronIcon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, arrowTint, Alignment.CenterStart, onLeft)
-        ChevronIcon(Icons.AutoMirrored.Filled.KeyboardArrowRight, arrowTint, Alignment.CenterEnd, onRight)
+        ArrowGlyph("\u2191", arrowTint, Alignment.TopCenter, onUp)
+        ArrowGlyph("\u2193", arrowTint, Alignment.BottomCenter, onDown)
+        ArrowGlyph("\u2190", arrowTint, Alignment.CenterStart, onLeft)
+        ArrowGlyph("\u2192", arrowTint, Alignment.CenterEnd, onRight)
         Surface(
             shape = CircleShape,
             color = IrBlue,
@@ -465,19 +459,19 @@ private fun DPad(
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.ChevronIcon(
-    icon: ImageVector,
+private fun androidx.compose.foundation.layout.BoxScope.ArrowGlyph(
+    glyph: String,
     tint: Color,
     alignment: Alignment,
     onClick: () -> Unit,
 ) {
-    Icon(
-        icon,
-        contentDescription = null,
-        tint = tint,
+    Text(
+        glyph,
+        color = tint,
+        fontSize = 38.sp,
+        fontWeight = FontWeight.Bold,
         modifier = Modifier
             .align(alignment)
-            .size(46.dp)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -489,10 +483,8 @@ private fun androidx.compose.foundation.layout.BoxScope.ChevronIcon(
 private fun ControlBlock(
     modifier: Modifier,
     label: String,
-    topIcon: ImageVector,
-    topLabel: String?,
-    bottomIcon: ImageVector,
-    bottomLabel: String?,
+    topGlyph: String,
+    bottomGlyph: String,
     onTop: () -> Unit,
     onBottom: () -> Unit,
 ) {
@@ -503,22 +495,20 @@ private fun ControlBlock(
         ) {
             Text(label, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
-            Icon(
-                topIcon,
-                topLabel,
-                tint = IrBlue,
-                modifier = Modifier
-                    .size(34.dp)
-                    .clickable { onTop() },
+            Text(
+                topGlyph,
+                color = IrBlue,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable { onTop() },
             )
-            Spacer(Modifier.height(6.dp))
-            Icon(
-                bottomIcon,
-                bottomLabel,
-                tint = IrBlue,
-                modifier = Modifier
-                    .size(34.dp)
-                    .clickable { onBottom() },
+            Spacer(Modifier.height(2.dp))
+            Text(
+                bottomGlyph,
+                color = IrBlue,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clickable { onBottom() },
             )
         }
     }

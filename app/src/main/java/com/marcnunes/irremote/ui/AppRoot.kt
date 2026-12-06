@@ -9,7 +9,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -49,13 +49,15 @@ fun AppRoot(
         scope.launch { snackbar.showSnackbar(text) }
     }
 
-    val catalogState = produceState<Result<List<BrandEntry>>?>(initialValue = null) {
-        value = runCatching { repository.loadCatalog() }
+    var catalogState by remember { mutableStateOf<Result<List<BrandEntry>>?>(null) }
+
+    LaunchedEffect(Unit) {
+        catalogState = runCatching { repository.loadCatalog() }
     }
 
     fun reloadCatalog() {
         scope.launch {
-            catalogState.value = runCatching { repository.loadCatalog() }
+            catalogState = runCatching { repository.loadCatalog() }
         }
     }
 
@@ -76,7 +78,7 @@ fun AppRoot(
                     onOpenSmart = { showMessage("WiFi / Smart arrive bientôt") },
                 )
                 Screen.Brands -> {
-                    val state = catalogState.value
+                    val state = catalogState
                     BrandsScreen(
                         catalog = state?.getOrNull(),
                         loading = state == null,
