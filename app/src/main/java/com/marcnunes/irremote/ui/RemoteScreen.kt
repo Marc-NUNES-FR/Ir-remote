@@ -1,6 +1,7 @@
 package com.marcnunes.irremote.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -85,6 +86,8 @@ fun RemoteScreen(
     var selectedTab by remember(tabs) { mutableStateOf(tabs.last()) }
     var remotesCache by remember { mutableStateOf(mapOf(file to remotes)) }
     var showNumpad by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = showNumpad) { showNumpad = false }
 
     LaunchedEffect(selectedTab) {
         if (selectedTab.file !in remotesCache) {

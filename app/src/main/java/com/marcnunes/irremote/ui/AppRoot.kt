@@ -1,5 +1,6 @@
 package com.marcnunes.irremote.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -19,12 +20,17 @@ import com.marcnunes.irremote.data.IrDatabaseRepository
 import com.marcnunes.irremote.data.IrRemote
 import com.marcnunes.irremote.data.RemotesStore
 import com.marcnunes.irremote.data.SavedRemote
+import com.marcnunes.irremote.data.SettingsStore
 import com.marcnunes.irremote.ir.IrSender
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
 
 sealed interface Screen {
     data object Home : Screen
     data object Brands : Screen
+    data object Settings : Screen
     data class Remote(
         val deviceType: String,
         val brand: String,
@@ -37,11 +43,14 @@ sealed interface Screen {
 fun AppRoot(
     repository: IrDatabaseRepository,
     store: RemotesStore,
+    settings: SettingsStore,
     sender: IrSender,
 ) {
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     var saved by remember { mutableStateOf(store.load()) }
     var leanMode by remember { mutableStateOf(true) }
+    var enabledTypes by remember { mutableStateOf(settings.enabledTypes()) }
+    var cacheLabel by remember { mutableStateOf("0 Ko") }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -53,11 +62,34 @@ fun AppRoot(
 
     LaunchedEffect(Unit) {
         catalogState = runCatching { repository.loadCatalog() }
+        cacheLabel = formatBytes(repository.cacheSizeBytes())
     }
 
     fun reloadCatalog() {
         scope.launch {
             catalogState = runCatching { repository.loadCatalog() }
+            cacheLabel = formatBytes(repository.cacheSizeBytes())
+        }
+    }
+
+    fun updateEnabledTypes(types: Set<String>?) {
+        enabledTypes = types
+        settings.setEnabledTypes(types)
+    }
+
+    fun clearCacheAndReload() {
+        scope.launch {
+            withContext(Dispatchers.IO) { repository.clearCache() }
+            catalogState = runCatching { repository.loadCatalog() }
+            cacheLabel = formatBytes(repository.cacheSizeBytes())
+            showMessage("Cache vidé")
+        }
+    }
+
+    BackHandler(enabled = screen != Screen.Home) {
+        screen = when (screen) {
+            is Screen.Remote -> Screen.Brands
+            else -> Screen.Home
         }
     }
 
@@ -76,11 +108,13 @@ fun AppRoot(
                     onLeanChange = { leanMode = it },
                     onOpenIr = { screen = Screen.Brands },
                     onOpenSmart = { showMessage("WiFi / Smart arrive bientôt") },
+                    onOpenSettings = { screen = Screen.Settings },
                 )
                 Screen.Brands -> {
                     val state = catalogState
                     BrandsScreen(
                         catalog = state?.getOrNull(),
+                        enabledTypes = enabledTypes,
                         loading = state == null,
                         error = state?.exceptionOrNull()?.message,
                         onRetry = { reloadCatalog() },
@@ -94,6 +128,18 @@ fun AppRoot(
                             }
                         },
                         showMessage = { showMessage(it) },
+                    )
+                }
+                Screen.Settings -> {
+                    val state = catalogState
+                    SettingsScreen(
+                        catalog = state?.getOrNull(),
+                        enabledTypes = enabledTypes,
+                        onEnabledTypesChange = { updateEnabledTypes(it) },
+                        cacheLabel = cacheLabel,
+                        sourceName = repository.activeSourceName,
+                        onClearCache = { clearCacheAndReload() },
+                        onBack = { screen = Screen.Home },
                     )
                 }
                 is Screen.Remote -> RemoteScreen(
@@ -121,6 +167,12 @@ fun AppRoot(
             }
         }
     }
+}
+
+private fun formatBytes(bytes: Long): String = when {
+    bytes >= 1_000_000 -> String.format(Locale.FRANCE, "%.1f Mo", bytes / 1_000_000.0)
+    bytes >= 1_000 -> String.format(Locale.FRANCE, "%.0f Ko", bytes / 1_000.0)
+    else -> "$bytes o"
 }
 
 private fun typeOf(file: String): String = file.substringBefore('/')

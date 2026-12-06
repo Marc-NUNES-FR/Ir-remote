@@ -43,6 +43,7 @@ fun HomeScreen(
     onLeanChange: (Boolean) -> Unit,
     onOpenIr: () -> Unit,
     onOpenSmart: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -51,16 +52,35 @@ fun HomeScreen(
             .padding(24.dp),
     ) {
         Spacer(Modifier.height(24.dp))
-        Text(
-            text = greeting(),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            text = "Remote.",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = greeting(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = "Remote.",
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 1.dp,
+                modifier = Modifier.clickable { onOpenSettings() },
+            ) {
+                Text(
+                    text = "\u2699",
+                    fontSize = 18.sp,
+                    modifier = Modifier.padding(10.dp),
+                )
+            }
+        }
         Spacer(Modifier.height(24.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

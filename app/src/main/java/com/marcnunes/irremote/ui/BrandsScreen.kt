@@ -47,6 +47,7 @@ import com.marcnunes.irremote.ui.theme.CardShape
 @Composable
 fun BrandsScreen(
     catalog: List<BrandEntry>?,
+    enabledTypes: Set<String>?,
     loading: Boolean,
     error: String?,
     onRetry: () -> Unit,
@@ -59,10 +60,11 @@ fun BrandsScreen(
     var selectedType by remember { mutableStateOf<String?>(null) }
     var opening by remember { mutableStateOf(false) }
 
-    val types = catalog?.map { it.deviceType }?.distinct().orEmpty()
+    val filteredCatalog = catalog?.filter { enabledTypes == null || it.deviceType in enabledTypes }
+    val types = filteredCatalog?.map { it.deviceType }?.distinct().orEmpty()
     val effectiveType = selectedType ?: types.firstOrNull { it.contains("TV", ignoreCase = true) } ?: types.firstOrNull()
 
-    val brands = catalog
+    val brands = filteredCatalog
         ?.filter { it.deviceType == effectiveType }
         ?.filter { search.isBlank() || it.brand.contains(search, ignoreCase = true) }
         .orEmpty()
