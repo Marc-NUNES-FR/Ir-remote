@@ -59,9 +59,9 @@ jobs:
           echo "RELEASE_TAG=$TAG" >> $GITHUB_ENV
 
           # Noms dynamiques basés sur le tag
-          APK_NAME="Calculator-$TAG.apk"
-          ZIP_NAME="Calculator-$TAG.zip"
-          TAR_NAME="Calculator-$TAG.tar.gz"
+          APK_NAME="Ir-remote-$TAG.apk"
+          ZIP_NAME="Ir-remote-$TAG.zip"
+          TAR_NAME="Ir-remote-$TAG.tar.gz"
 
           # Copie et renommage de l'APK (release = signée avec la clé CI si configurée)
           cp app/build/outputs/apk/release/app-release.apk "./$APK_NAME"
@@ -73,24 +73,24 @@ jobs:
       - name: Upload artifacts to GitHub Actions
         uses: actions/upload-artifact@v7
         with:
-          name: calculator-build-${{ env.RELEASE_TAG }}
+          name: ir-remote-build-${{ env.RELEASE_TAG }}
           path: |
-            Calculator-*.apk
-            Calculator-*.zip
-            Calculator-*.tar.gz
+            Ir-remote-*.apk
+            Ir-remote-*.zip
+            Ir-remote-*.tar.gz
 
       - name: Publish files to GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ env.RELEASE_TAG }}"
-          FILES="Calculator-$TAG.apk Calculator-$TAG.zip Calculator-$TAG.tar.gz"
+          FILES="Ir-remote-$TAG.apk Ir-remote-$TAG.zip Ir-remote-$TAG.tar.gz"
 
           # Vérification de l'existence de la release avant envoi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
           else
             gh release create "$TAG" $FILES \
-              --title "Calculator $TAG" \
+              --title "Ir-remote $TAG" \
               --generate-notes
           fi
